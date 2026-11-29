@@ -3,6 +3,7 @@
 > **Alumno:**Libia Berrío 27.545.345. Pizarra de Dibujo Digital (Lumina). Aplicación web colaborativa e interactiva en tiempo real para dibujar, esquematizar y compartir ideas de forma fluida.
 > Proyecto n.º 27 del catálogo · Sitio de referencia:Excalidraw  · [PRD](docs/PRD.md) · URL publicada: https://excalidraw.com
 
+
 ## Sprint 1 · Referencia vs. Lumina (comparación lado a lado)
 
 Estudié Excalidraw con DevTools y recreé la experiencia con marca propia en `clon/`.
