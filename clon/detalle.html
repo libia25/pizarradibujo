@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Editor de pizarras de Lumina: dibuja, guarda y exporta en PNG." />
+    <title>Lumina · Editor</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235B4BFF'/%3E%3Cpath d='M32 8l6 18 18 6-18 6-6 18-6-18-18-6 18-6z' fill='%23FFB020'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-page="editor">
+    <a class="skip-link" href="#main-content">Saltar al contenido</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./index.html" aria-label="Lumina, ir al inicio">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <rect width="48" height="48" rx="13" fill="#5B4BFF" />
+            <path d="M24 6l4.5 13.5L42 24l-13.5 4.5L24 42l-4.5-13.5L6 24l13.5-4.5z" fill="#FFB020" />
+          </svg>
+          <span>Lumina</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menú</button>
+        <nav id="site-nav" class="site-nav" aria-label="Navegación principal">
+          <a href="./index.html">Inicio</a>
+          <a href="./listado.html">Mis pizarras</a>
+          <a href="./detalle.html" aria-current="page">Editor</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" class="wrap page">
+      <div class="editor-top">
+        <div class="field title-field">
+          <label for="board-title">Título de la pizarra</label>
+          <input id="board-title" type="text" maxlength="60" placeholder="Pizarra sin título" autocomplete="off" />
+        </div>
+        <div class="save-group">
+          <p id="save-status" class="save-status" role="status" aria-live="polite">Listo para dibujar</p>
+          <button class="button button-amber" type="button" data-action="save">Guardar</button>
+        </div>
+      </div>
+      <div class="editor-layout">
+        <aside class="toolbar" aria-label="Herramientas de dibujo">
+          <div class="tool-group">
+            <h2 class="tool-title">Herramientas</h2>
+            <div class="tool-list" role="group" aria-label="Herramienta de trazo">
+              <button class="tool-button is-active" type="button" data-tool="pencil" aria-pressed="true"><span aria-hidden="true">✎</span> Lápiz</button>
+              <button class="tool-button" type="button" data-tool="eraser" aria-pressed="false"><span aria-hidden="true">⌫</span> Borrador</button>
+              <button class="tool-button" type="button" data-tool="rect" aria-pressed="false"><span aria-hidden="true">▭</span> Rectángulo</button>
+              <button class="tool-button" type="button" data-tool="line" aria-pressed="false"><span aria-hidden="true">╱</span> Línea</button>
+            </div>
+          </div>
+          <div class="tool-group">
+            <h2 class="tool-title">Color</h2>
+            <div class="color-row" role="group" aria-label="Color del trazo">
+              <button class="color-swatch is-active" type="button" data-color="#101426" style="--swatch: #101426" aria-label="Color oscuro" aria-pressed="true"></button>
+              <button class="color-swatch" type="button" data-color="#5B4BFF" style="--swatch: #5B4BFF" aria-label="Color violeta" aria-pressed="false"></button>
+              <button class="color-swatch" type="button" data-color="#FFB020" style="--swatch: #FFB020" aria-label="Color ámbar" aria-pressed="false"></button>
+              <button class="color-swatch" type="button" data-color="#F0647B" style="--swatch: #F0647B" aria-label="Color coral" aria-pressed="false"></button>
+              <button class="color-swatch" type="button" data-color="#168AAD" style="--swatch: #168AAD" aria-label="Color azul" aria-pressed="false"></button>
+            </div>
+          </div>
+          <div class="tool-group">
+            <label class="tool-title" for="brush-size">Grosor: <output id="size-output" for="brush-size">4 px</output></label>
+            <input id="brush-size" type="range" min="2" max="24" step="1" value="4" />
+          </div>
+          <div class="tool-group">
+            <h2 class="tool-title">Acciones</h2>
+            <div class="actions-grid">
+              <button class="button" type="button" data-action="undo">Deshacer</button>
+              <button class="button" type="button" data-action="redo">Rehacer</button>
+              <button class="button" type="button" data-action="clear">Limpiar</button>
+              <button class="button" type="button" data-action="export">Exportar PNG</button>
+            </div>
+          </div>
+        </aside>
+        <div class="canvas-area">
+          <div class="canvas-frame">
+            <canvas id="drawing-canvas" aria-label="Lienzo de dibujo" role="img">Tu navegador no admite canvas.</canvas>
+          </div>
+          <p class="canvas-hint muted">Dibuja con el mouse o con el dedo. Los trazos se guardan automáticamente.</p>
+        </div>
+      </div>
+      <p><a href="./listado.html">← Volver a mis pizarras</a></p>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Lumina · Pizarra de dibujo digital</p>
+        <p>Proyecto académico · HTML, CSS y JavaScript puro</p>
+      </div>
+    </footer>
+    <script src="./main.js"></script>
+  </body>
+</html>

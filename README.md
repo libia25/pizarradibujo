@@ -1,7 +1,38 @@
-# Mi producto
+# Lumina · Pizarra de Dibujo Digital
 
 > **Alumno:** Pizarra de Dibujo Digital (Lumina). Aplicación web colaborativa e interactiva en tiempo real para dibujar, esquematizar y compartir ideas de forma fluida.
 > Proyecto n.º 27 Libia Berrío 27.545.345 del catálogo · Sitio de referencia:Excalidraw  · [PRD](docs/PRD.md) · URL publicada: https://excalidraw.com
+
+## Sprint 1 · Referencia vs. Lumina (comparación lado a lado)
+
+Estudié Excalidraw con DevTools y recreé la experiencia con marca propia en `clon/`.
+Detalle completo: [docs/ingenieria-inversa.md](docs/ingenieria-inversa.md).
+
+| Pantalla | Referencia (Excalidraw) | Lumina (mi versión) |
+| --- | --- | --- |
+| Inicio | ![Excalidraw inicio](docs/img/01-inicio-excalidraw.png) | ![Lumina inicio](docs/img/05-lumina-inicio.png) |
+| Listado | No tiene listado propio: usa un diálogo "Abrir" archivos locales. | ![Lumina listado](docs/img/06-lumina-listado.png) |
+| Detalle / editor | ![Excalidraw editor](docs/img/02-editor-excalidraw.png) | ![Lumina editor](docs/img/07-lumina-detalle.png) |
+
+| Medida | Excalidraw | Lumina |
+| --- | ---: | ---: |
+| Accesibilidad (Lighthouse) | 82 | **100** |
+| Buenas prácticas | 100 | **100** |
+| SEO | 100 | **100** |
+| Desbordamiento a 375 / 1280 px | — | 0 en las 3 páginas |
+| Errores de consola | 0 | 0 |
+
+Informes: [original](docs/lighthouse/original.json) · [Lumina](docs/lighthouse/lumina.json)
+
+También hay vistas móviles a 375 px en `docs/img/08-lumina-inicio-375.png`,
+`09-lumina-listado-375.png` y `10-lumina-detalle-375.png`.
+
+Documentación línea por línea: [código actual](docs/codigo-comentado.md) ·
+[código del clon](docs/clon-codigo-comentado.md).
+
+Issue de aprobación del PRD: [#47](https://github.com/libia25/pizarradibujo/issues/47).
+
+---
 
 Plantilla del proyecto de **Lenguaje de Programación · 2026**.
 La guía completa de la actividad está en el repositorio del curso:
