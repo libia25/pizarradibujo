@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Busca, filtra y organiza tus pizarras guardadas en Lumina." />
+    <title>Lumina · Mis pizarras</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235B4BFF'/%3E%3Cpath d='M32 8l6 18 18 6-18 6-6 18-6-18-18-6 18-6z' fill='%23FFB020'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-page="list">
+    <a class="skip-link" href="#main-content">Saltar al contenido</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./index.html" aria-label="Lumina, ir al inicio">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <rect width="48" height="48" rx="13" fill="#5B4BFF" />
+            <path d="M24 6l4.5 13.5L42 24l-13.5 4.5L24 42l-4.5-13.5L6 24l13.5-4.5z" fill="#FFB020" />
+          </svg>
+          <span>Lumina</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menú</button>
+        <nav id="site-nav" class="site-nav" aria-label="Navegación principal">
+          <a href="./index.html">Inicio</a>
+          <a href="./listado.html" aria-current="page">Mis pizarras</a>
+          <a href="./detalle.html">Editor</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" class="wrap page">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Tu biblioteca</p>
+          <h1>Mis pizarras</h1>
+          <p class="muted">Todas tus ideas guardadas en este navegador.</p>
+        </div>
+        <button class="button button-primary" type="button" data-new-board>Nueva pizarra</button>
+      </div>
+      <section class="filter-bar" aria-label="Filtros de pizarras">
+        <div class="field">
+          <label for="board-search">Buscar</label>
+          <input id="board-search" type="search" placeholder="Escribe un título…" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="board-filter">Filtrar</label>
+          <select id="board-filter">
+            <option value="all">Todas las pizarras</option>
+            <option value="recent">Recientes (7 días)</option>
+            <option value="empty">Sin dibujo</option>
+          </select>
+        </div>
+      </section>
+      <p id="result-count" class="muted result-count" aria-live="polite"></p>
+      <ul id="board-grid" class="board-grid"></ul>
+      <div id="empty-state" class="empty-state" hidden>
+        <p class="empty-mark" aria-hidden="true">✦</p>
+        <h2>Aún no hay pizarras aquí</h2>
+        <p class="muted">Crea una pizarra nueva o cambia los filtros para ver otras.</p>
+        <button class="button button-amber" type="button" data-new-board>Crear mi primera pizarra</button>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Lumina · Pizarra de dibujo digital</p>
+        <p>Proyecto académico · HTML, CSS y JavaScript puro</p>
+      </div>
+    </footer>
+    <script src="./main.js"></script>
+  </body>
+</html>
