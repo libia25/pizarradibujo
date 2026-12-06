@@ -5,10 +5,18 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
+import { createBoardRepository } from '../boards/board.repository.ts';
+import { createBoardRouter } from '../boards/board.routes.ts';
+import { createBoardTagRepository } from '../board_tags/board-tag.repository.ts';
+import { createBoardTagRouter } from '../board_tags/board-tag.routes.ts';
 import type { Pool } from '../shared/db.ts';
 import { logger } from '../shared/logger.ts';
-import { createTaskRepository } from '../tasks/task.repository.ts';
-import { createTaskRouter } from '../tasks/task.routes.ts';
+import { createStrokeRepository } from '../strokes/stroke.repository.ts';
+import { createStrokeRouter } from '../strokes/stroke.routes.ts';
+import { createTagRepository } from '../tags/tag.repository.ts';
+import { createTagRouter } from '../tags/tag.routes.ts';
+import { createUserRepository } from '../users/user.repository.ts';
+import { createUserRouter } from '../users/user.routes.ts';
 
 const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 
@@ -17,6 +25,19 @@ const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     res.status(400).json({ error: 'Datos no válidos', issues: error.issues });
     return;
   }
+
+  // Errores de integridad que PostgreSQL detecta. Se traducen a códigos HTTP
+  // entendibles en lugar de devolver un 500 genérico.
+  const pgCode = (error as { code?: string }).code;
+  if (pgCode === '23505') {
+    res.status(409).json({ error: 'Ese valor ya existe (UNIQUE)' });
+    return;
+  }
+  if (pgCode === '23503') {
+    res.status(400).json({ error: 'La referencia indicada no existe (FOREIGN KEY)' });
+    return;
+  }
+
   logger.error('Error no controlado', error);
   res.status(500).json({ error: 'Error interno del servidor' });
 };
@@ -36,8 +57,16 @@ export function createApp({ pool }: { pool: Pool }) {
     res.json({ status: 'ok' });
   });
 
-  // Una línea por funcionalidad. Cuando agregues src/sales, aquí va /api/sales.
-  app.use('/api/tasks', createTaskRouter(createTaskRepository(pool)));
+  // Una línea por funcionalidad. Las funcionalidades comparten repositorios
+  // cuando necesitan validar una referencia (por ejemplo, el dueño de una pizarra).
+  const users = createUserRepository(pool);
+  const tags = createTagRepository(pool);
+
+  app.use('/api/users', createUserRouter(users));
+  app.use('/api/tags', createTagRouter(tags));
+  app.use('/api/boards', createBoardRouter(createBoardRepository(pool), users, tags));
+  app.use('/api/strokes', createStrokeRouter(createStrokeRepository(pool)));
+  app.use('/api/board-tags', createBoardTagRouter(createBoardTagRepository(pool)));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Ruta no encontrada' });

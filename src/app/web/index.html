@@ -3,38 +3,247 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Mi producto · proyecto de Lenguaje de Programación" />
-    <title>Mi producto</title>
+    <meta
+      name="description"
+      content="Lumina: pizarra de dibujo digital para crear, guardar y exportar tus ideas."
+    />
+    <title>Lumina · Pizarra de dibujo digital</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236D5BFF'/%3E%3Cstop offset='1' stop-color='%234030D6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M19 16v30h16' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M42 17l3 8.5 8.5 3-8.5 3-3 8.5-3-8.5-8.5-3 8.5-3z' fill='%23FFB020'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Saltar al contenido</a>
+
     <header class="site-header">
-      <h1>Mi producto</h1>
-      <p>Plantilla de ejemplo. Reemplaza esta pantalla por la de tu producto.</p>
+      <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="Lumina, ir al inicio">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="luminaGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#6D5BFF" />
+                <stop offset="1" stop-color="#4030D6" />
+              </linearGradient>
+            </defs>
+            <rect width="48" height="48" rx="14" fill="url(#luminaGradient)" />
+            <path d="M14 12v22h12" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <path d="M31 13l2.3 6.7L40 22l-6.7 2.3L31 31l-2.3-6.7L22 22l6.7-2.3z" fill="#FFB020" />
+            <circle cx="34" cy="10" r="2" fill="#FFE08A" />
+          </svg>
+          <span>Lumina</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Navegación principal">
+          <a href="#boards">Mis pizarras</a>
+          <a href="#nueva">Nueva pizarra</a>
+          <a href="#editor">Editor</a>
+        </nav>
+      </div>
     </header>
 
-    <main>
-      <section aria-labelledby="new-task-title">
-        <h2 id="new-task-title">Nueva tarea</h2>
-        <form id="task-form" novalidate>
-          <label for="task-title">Título</label>
-          <div class="row">
-            <input id="task-title" name="title" type="text" maxlength="120" required autocomplete="off" />
-            <button type="submit">Agregar</button>
+    <main id="main-content">
+      <section class="wrap hero" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow">Tu espacio para crear</p>
+          <h1>Dibuja tus ideas y guárdalas en la nube.</h1>
+          <p class="lead">
+            Lumina es una pizarra digital ligera: trazos, formas, etiquetas y exportación a PNG.
+            Tus pizarras viven en PostgreSQL y se cargan desde su propia API REST.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#nueva">Crear una pizarra</a>
+            <a class="button" href="#boards">Ver mis pizarras</a>
           </div>
-          <p id="form-error" class="error" role="alert"></p>
-        </form>
+        </div>
+        <div class="hero-stats" aria-label="Resumen de Lumina">
+          <div class="stat">
+            <strong id="stat-boards">0</strong>
+            <span>pizarras</span>
+          </div>
+          <div class="stat">
+            <strong id="stat-users">0</strong>
+            <span>usuarios</span>
+          </div>
+          <div class="stat">
+            <strong id="stat-tags">0</strong>
+            <span>etiquetas</span>
+          </div>
+        </div>
       </section>
 
-      <section aria-labelledby="list-title">
-        <h2 id="list-title">Tareas <span id="task-count" class="count"></span></h2>
-        <ul id="task-list" class="task-list"></ul>
-        <p id="empty-state" class="muted" hidden>Todavía no hay tareas.</p>
+      <section class="wrap section" id="boards" aria-labelledby="boards-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Biblioteca</p>
+            <h2 id="boards-title">Mis pizarras</h2>
+          </div>
+          <div class="filters">
+            <label class="sr-only" for="board-search">Buscar pizarras por título</label>
+            <input id="board-search" type="search" placeholder="Buscar por título…" autocomplete="off" />
+            <label class="sr-only" for="owner-filter">Filtrar por usuario</label>
+            <select id="owner-filter">
+              <option value="">Todos los usuarios</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="board-status" class="muted result-count" role="status" aria-live="polite"></p>
+        <ul id="board-grid" class="board-grid"></ul>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <p class="empty-mark" aria-hidden="true">✦</p>
+          <h3>Aún no hay pizarras aquí</h3>
+          <p class="muted">Crea la primera o cambia el filtro para ver otras.</p>
+          <a class="button button-amber" href="#nueva">Crear mi primera pizarra</a>
+        </div>
+      </section>
+
+      <section class="wrap section" id="nueva" aria-labelledby="new-title">
+        <div class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Nueva</p>
+              <h2 id="new-title">Crear una pizarra</h2>
+            </div>
+            <p class="muted small">Los datos se guardan en PostgreSQL mediante POST /api/boards.</p>
+          </div>
+
+          <form id="board-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="new-board-title">Título</label>
+                <input id="new-board-title" name="title" type="text" maxlength="120" placeholder="Mi idea genial" autocomplete="off" required />
+              </div>
+              <div class="field">
+                <label for="new-board-owner">Dueño</label>
+                <select id="new-board-owner" name="ownerId" required></select>
+              </div>
+              <div class="field">
+                <label for="new-board-background">Fondo</label>
+                <select id="new-board-background" name="background"></select>
+              </div>
+            </div>
+
+            <fieldset class="tag-fieldset">
+              <legend>Etiquetas</legend>
+              <div id="new-board-tags" class="tag-picker"></div>
+            </fieldset>
+
+            <p id="form-error" class="error" role="alert"></p>
+            <button class="button button-primary" type="submit">Crear pizarra</button>
+          </form>
+
+          <hr />
+
+          <form id="tag-form" class="tag-form" novalidate>
+            <h3>Nueva etiqueta</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="new-tag-name">Nombre</label>
+                <input id="new-tag-name" type="text" maxlength="40" placeholder="Ideas" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="new-tag-color">Color</label>
+                <input id="new-tag-color" type="color" value="#5B4BFF" />
+              </div>
+            </div>
+            <p id="tag-error" class="error" role="alert"></p>
+            <button class="button" type="submit">Agregar etiqueta</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="wrap section" id="editor" aria-labelledby="editor-title" hidden>
+        <div class="editor-top">
+          <div>
+            <p class="eyebrow">Editor</p>
+            <h2 id="editor-title">Pizarra</h2>
+            <p id="editor-meta" class="muted small"></p>
+          </div>
+          <div class="save-group">
+            <p id="save-status" class="save-status" role="status" aria-live="polite"></p>
+            <button class="button button-amber" id="save-board" type="button">Guardar cambios</button>
+            <button class="button button-danger" id="delete-board" type="button">Eliminar</button>
+          </div>
+        </div>
+
+        <div class="editor-layout">
+          <aside class="toolbar" aria-label="Herramientas de dibujo">
+            <div class="tool-group">
+              <h3 class="tool-title">Herramientas</h3>
+              <div class="tool-list" role="group" aria-label="Herramienta de trazo">
+                <button class="tool-button is-active" type="button" data-tool="pencil" aria-pressed="true"><span aria-hidden="true">✎</span> Lápiz</button>
+                <button class="tool-button" type="button" data-tool="highlighter" aria-pressed="false"><span aria-hidden="true">▮</span> Resaltador</button>
+                <button class="tool-button" type="button" data-tool="eraser" aria-pressed="false"><span aria-hidden="true">⌫</span> Borrador</button>
+                <button class="tool-button" type="button" data-tool="rectangle" aria-pressed="false"><span aria-hidden="true">▭</span> Rectángulo</button>
+                <button class="tool-button" type="button" data-tool="ellipse" aria-pressed="false"><span aria-hidden="true">◯</span> Elipse</button>
+                <button class="tool-button" type="button" data-tool="line" aria-pressed="false"><span aria-hidden="true">╱</span> Línea</button>
+              </div>
+            </div>
+
+            <div class="tool-group">
+              <h3 class="tool-title">Color</h3>
+              <div class="color-row" role="group" aria-label="Color del trazo">
+                <button class="color-swatch is-active" type="button" data-color="#101426" style="--swatch: #101426" aria-label="Color oscuro" aria-pressed="true"></button>
+                <button class="color-swatch" type="button" data-color="#5B4BFF" style="--swatch: #5B4BFF" aria-label="Color violeta" aria-pressed="false"></button>
+                <button class="color-swatch" type="button" data-color="#FFB020" style="--swatch: #FFB020" aria-label="Color ámbar" aria-pressed="false"></button>
+                <button class="color-swatch" type="button" data-color="#F0647B" style="--swatch: #F0647B" aria-label="Color coral" aria-pressed="false"></button>
+                <button class="color-swatch" type="button" data-color="#168AAD" style="--swatch: #168AAD" aria-label="Color azul" aria-pressed="false"></button>
+                <button class="color-swatch" type="button" data-color="#167A5B" style="--swatch: #167A5B" aria-label="Color verde" aria-pressed="false"></button>
+              </div>
+            </div>
+
+            <div class="tool-group">
+              <label class="tool-title" for="brush-size">Grosor: <output id="size-output" for="brush-size">4 px</output></label>
+              <input id="brush-size" type="range" min="1" max="30" step="1" value="4" />
+            </div>
+
+            <div class="tool-group">
+              <h3 class="tool-title">Acciones</h3>
+              <div class="actions-grid">
+                <button class="button" type="button" data-action="undo">Deshacer</button>
+                <button class="button" type="button" data-action="redo">Rehacer</button>
+                <button class="button" type="button" data-action="clear">Limpiar</button>
+                <button class="button" type="button" data-action="export">Exportar PNG</button>
+              </div>
+            </div>
+          </aside>
+
+          <div class="canvas-area">
+            <div class="canvas-frame">
+              <canvas id="drawing-canvas" aria-label="Lienzo de dibujo de la pizarra" role="img">
+                Tu navegador no admite canvas.
+              </canvas>
+            </div>
+            <p class="canvas-hint muted">
+              Dibuja con el mouse o el dedo. Cada trazo se guarda en la base de datos al soltar el puntero.
+            </p>
+
+            <div class="editor-details">
+              <div class="field">
+                <label for="board-title">Título de la pizarra</label>
+                <input id="board-title" type="text" maxlength="120" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="board-background">Fondo</label>
+                <select id="board-background"></select>
+              </div>
+            </div>
+
+            <fieldset class="tag-fieldset">
+              <legend>Etiquetas de esta pizarra</legend>
+              <div id="editor-tags" class="tag-picker"></div>
+            </fieldset>
+          </div>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>Lenguaje de Programación · 2026</p>
+      <div class="wrap">
+        <p><strong>Lumina</strong> · Pizarra de dibujo digital</p>
+        <p>Proyecto académico · TypeScript, Node.js y PostgreSQL</p>
+        <p class="credit">Creado por Libia Berríos</p>
+      </div>
     </footer>
 
     <script type="module" src="./main.ts"></script>

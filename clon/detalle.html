@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Editor de pizarras de Lumina: dibuja, guarda y exporta en PNG." />
     <title>Lumina · Editor</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235B4BFF'/%3E%3Cpath d='M32 8l6 18 18 6-18 6-6 18-6-18-18-6 18-6z' fill='%23FFB020'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236D5BFF'/%3E%3Cstop offset='1' stop-color='%234030D6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M19 16v30h16' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M42 17l3 8.5 8.5 3-8.5 3-3 8.5-3-8.5-8.5-3 8.5-3z' fill='%23FFB020'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body data-page="editor">
@@ -14,8 +14,16 @@
       <div class="wrap header-inner">
         <a class="brand" href="./index.html" aria-label="Lumina, ir al inicio">
           <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-            <rect width="48" height="48" rx="13" fill="#5B4BFF" />
-            <path d="M24 6l4.5 13.5L42 24l-13.5 4.5L24 42l-4.5-13.5L6 24l13.5-4.5z" fill="#FFB020" />
+            <defs>
+              <linearGradient id="luminaGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#6D5BFF" />
+                <stop offset="1" stop-color="#4030D6" />
+              </linearGradient>
+            </defs>
+            <rect width="48" height="48" rx="14" fill="url(#luminaGradient)" />
+            <path d="M14 12v22h12" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <path d="M31 13l2.3 6.7L40 22l-6.7 2.3L31 31l-2.3-6.7L22 22l6.7-2.3z" fill="#FFB020" />
+            <circle cx="34" cy="10" r="2" fill="#FFE08A" />
           </svg>
           <span>Lumina</span>
         </a>
@@ -44,9 +52,13 @@
             <h2 class="tool-title">Herramientas</h2>
             <div class="tool-list" role="group" aria-label="Herramienta de trazo">
               <button class="tool-button is-active" type="button" data-tool="pencil" aria-pressed="true"><span aria-hidden="true">✎</span> Lápiz</button>
+              <button class="tool-button" type="button" data-tool="highlighter" aria-pressed="false"><span aria-hidden="true">▮</span> Resaltador</button>
               <button class="tool-button" type="button" data-tool="eraser" aria-pressed="false"><span aria-hidden="true">⌫</span> Borrador</button>
-              <button class="tool-button" type="button" data-tool="rect" aria-pressed="false"><span aria-hidden="true">▭</span> Rectángulo</button>
+              <button class="tool-button" type="button" data-tool="rectangle" aria-pressed="false"><span aria-hidden="true">▭</span> Rectángulo</button>
+              <button class="tool-button" type="button" data-tool="ellipse" aria-pressed="false"><span aria-hidden="true">◯</span> Elipse</button>
               <button class="tool-button" type="button" data-tool="line" aria-pressed="false"><span aria-hidden="true">╱</span> Línea</button>
+              <button class="tool-button" type="button" data-tool="arrow" aria-pressed="false"><span aria-hidden="true">➜</span> Flecha</button>
+              <button class="tool-button" type="button" data-tool="text" aria-pressed="false"><span aria-hidden="true">T</span> Texto</button>
             </div>
           </div>
           <div class="tool-group">
@@ -57,11 +69,35 @@
               <button class="color-swatch" type="button" data-color="#FFB020" style="--swatch: #FFB020" aria-label="Color ámbar" aria-pressed="false"></button>
               <button class="color-swatch" type="button" data-color="#F0647B" style="--swatch: #F0647B" aria-label="Color coral" aria-pressed="false"></button>
               <button class="color-swatch" type="button" data-color="#168AAD" style="--swatch: #168AAD" aria-label="Color azul" aria-pressed="false"></button>
+              <button class="color-swatch" type="button" data-color="#167A5B" style="--swatch: #167A5B" aria-label="Color verde" aria-pressed="false"></button>
             </div>
           </div>
           <div class="tool-group">
             <label class="tool-title" for="brush-size">Grosor: <output id="size-output" for="brush-size">4 px</output></label>
             <input id="brush-size" type="range" min="2" max="24" step="1" value="4" />
+          </div>
+          <div class="tool-group">
+            <h2 class="tool-title">Lienzo</h2>
+            <div class="field">
+              <label for="canvas-background">Fondo</label>
+              <select id="canvas-background">
+                <option value="#FFFFFF">Blanco</option>
+                <option value="#FFF7E6">Crema</option>
+                <option value="#F3F0FF">Lila</option>
+                <option value="#EAF7F2">Menta</option>
+                <option value="#101426">Oscuro</option>
+              </select>
+            </div>
+            <label class="check-row" for="canvas-grid">
+              <input id="canvas-grid" type="checkbox" checked />
+              Mostrar cuadrícula
+            </label>
+            <div class="zoom-row" role="group" aria-label="Zoom del lienzo">
+              <button class="button button-small" type="button" data-action="zoom-out" aria-label="Alejar">−</button>
+              <output id="zoom-output" for="zoom-in zoom-out zoom-reset">100%</output>
+              <button class="button button-small" type="button" data-action="zoom-in" aria-label="Acercar">+</button>
+              <button class="button button-small" type="button" data-action="zoom-reset">1:1</button>
+            </div>
           </div>
           <div class="tool-group">
             <h2 class="tool-title">Acciones</h2>
@@ -77,7 +113,10 @@
           <div class="canvas-frame">
             <canvas id="drawing-canvas" aria-label="Lienzo de dibujo" role="img">Tu navegador no admite canvas.</canvas>
           </div>
-          <p class="canvas-hint muted">Dibuja con el mouse o con el dedo. Los trazos se guardan automáticamente.</p>
+          <p class="canvas-hint muted">
+            Dibuja con el mouse o con el dedo. Atajos: P lápiz, H resaltador, E borrador, R rectángulo,
+            O elipse, L línea, A flecha, T texto, + y − zoom, 0 restablecer.
+          </p>
         </div>
       </div>
       <p><a href="./listado.html">← Volver a mis pizarras</a></p>
@@ -86,6 +125,7 @@
       <div class="wrap">
         <p>Lumina · Pizarra de dibujo digital</p>
         <p>Proyecto académico · HTML, CSS y JavaScript puro</p>
+        <p class="credit">Creado por Libia Berríos</p>
       </div>
     </footer>
     <script src="./main.js"></script>
