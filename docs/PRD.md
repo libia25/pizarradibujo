@@ -44,9 +44,12 @@ Entre 5 y 8 funcionalidades que SÍ entran este semestre.
 Cada funcionalidad del alcance será una carpeta en `src/`. Nómbralas en inglés y en plural.
 
 | Funcionalidad | Carpeta |
-| pizarras |  ` src/boards `  |
-| trazos / dibujos |  ` src/dibujos `  |
-| usuarios |  ` src/users `  |
+| --- | --- |
+| pizarras | `src/boards` |
+| trazos / dibujos | `src/strokes` |
+| usuarios | `src/users` |
+| etiquetas | `src/tags` |
+| relación pizarra-etiqueta (muchos a muchos) | `src/board_tags` |
 
 ## 5. Fuera de alcance
 
@@ -67,74 +70,103 @@ Salas de chat de voz o videollamada.
 - 0 errores en la consola del navegador.
 - Funciona con 10.000 registros sin congelarse.
 
-## 8. Modelo de datos (inicial)
+## 8. Modelo de datos (H10.1)
 
-Tres entidades cubren el MVP: un **usuario** crea **pizarras** y cada pizarra contiene **trazos**.
+Cinco tablas y una relación **muchos a muchos**: un **usuario** posee **pizarras**, cada pizarra
+contiene **trazos** y puede llevar varias **etiquetas**; una etiqueta puede pertenecer a muchas
+pizarras. La relación se guarda en la tabla puente `board_tags`.
 Se guarda el trazo como datos vectoriales (no como PNG), para poder deshacer, rehacer y re-renderizar.
 
 ```mermaid
 erDiagram
-  USUARIO ||--o{ PIZARRA : crea
-  PIZARRA ||--o{ TRAZO : contiene
+  USERS ||--o{ BOARDS : posee
+  BOARDS ||--o{ STROKES : contiene
+  BOARDS ||--o{ BOARD_TAGS : tiene
+  TAGS ||--o{ BOARD_TAGS : agrupa
 
-  USUARIO {
-    bigint id PK
-    text nombre
-    text correo UK
-    timestamptz creado_en
+  USERS {
+    integer id PK
+    text name
+    text email UK
+    timestamptz created_at
   }
 
-  PIZARRA {
-    bigint id PK
-    bigint usuario_id FK
-    text titulo
-    jsonb metadata
-    timestamptz creado_en
-    timestamptz actualizado_en
+  BOARDS {
+    integer id PK
+    integer owner_id FK
+    text title
+    text background
+    timestamptz created_at
+    timestamptz updated_at
   }
 
-  TRAZO {
-    bigint id PK
-    bigint pizarra_id FK
-    integer orden
-    text tipo
-    jsonb puntos
+  STROKES {
+    integer id PK
+    integer board_id FK
+    integer position
+    text tool
+    jsonb points
     text color
-    numeric grosor
-    timestamptz creado_en
+    numeric width
+    timestamptz created_at
+  }
+
+  TAGS {
+    integer id PK
+    text name UK
+    text color
+    timestamptz created_at
+  }
+
+  BOARD_TAGS {
+    integer board_id PK,FK
+    integer tag_id PK,FK
+    timestamptz created_at
   }
 ```
 
-### Tablas PostgreSQL propuestas
+### Tablas PostgreSQL (migración `002_lumina_model.sql`)
 
 | Tabla | Columna | Tipo | Restricción | Para qué sirve |
 | --- | --- | --- | --- | --- |
-| `usuarios` | `id` | `BIGSERIAL` | `PRIMARY KEY` | Identificador del autor |
-| | `nombre` | `TEXT` | `NOT NULL`, longitud ≤ 80 | Nombre visible |
-| | `correo` | `TEXT` | `NOT NULL`, `UNIQUE` | Inicio de sesión (RF-06) |
-| | `creado_en` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Auditoría |
-| `pizarras` | `id` | `BIGSERIAL` | `PRIMARY KEY` | Identificador de la pizarra |
-| | `usuario_id` | `BIGINT` | `REFERENCES usuarios(id) ON DELETE CASCADE` | Dueño |
-| | `titulo` | `TEXT` | `NOT NULL`, longitud ≤ 120 | Título en el listado |
-| | `metadata` | `JSONB` | `NOT NULL DEFAULT '{}'` | Preferencias: color de fondo, zoom, herramienta |
-| | `creado_en` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Auditoría |
-| | `actualizado_en` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Ordenar "recientes" |
-| `trazos` | `id` | `BIGSERIAL` | `PRIMARY KEY` | Identificador del trazo |
-| | `pizarra_id` | `BIGINT` | `REFERENCES pizarras(id) ON DELETE CASCADE` | Pizarra a la que pertenece |
-| | `orden` | `INTEGER` | `NOT NULL` | Reconstruir el dibujo en orden |
-| | `tipo` | `TEXT` | `CHECK (tipo IN ('lapiz', 'linea', 'rectangulo', 'borrador'))` | Herramienta usada |
-| | `puntos` | `JSONB` | `NOT NULL` | Arreglo `[{x, y}, ...]` con coordenadas del canvas |
-| | `color` | `TEXT` | `NOT NULL`, formato `#RRGGBB` | Color del trazo |
-| | `grosor` | `NUMERIC(5,2)` | `NOT NULL`, `> 0` | Grosor en píxeles |
-| | `creado_en` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Auditoría |
+| `users` | `id` | `INTEGER IDENTITY` | `PRIMARY KEY` | Identificador del autor |
+| | `name` | `TEXT` | `NOT NULL`, `CHECK` longitud 1–80 | Nombre visible |
+| | `email` | `TEXT` | `NOT NULL`, `UNIQUE`, `CHECK` formato | Inicio de sesión (RF-06) |
+| | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Auditoría |
+| `boards` | `id` | `INTEGER IDENTITY` | `PRIMARY KEY` | Identificador de la pizarra |
+| | `owner_id` | `INTEGER` | `NOT NULL`, `FOREIGN KEY users(id) ON DELETE CASCADE` | Dueño |
+| | `title` | `TEXT` | `NOT NULL`, `CHECK` longitud 1–120 | Título en el listado |
+| | `background` | `TEXT` | `NOT NULL`, `CHECK` `#RRGGBB` | Color de fondo del lienzo |
+| | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Auditoría |
+| | `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Ordenar "recientes" |
+| `strokes` | `id` | `INTEGER IDENTITY` | `PRIMARY KEY` | Identificador del trazo |
+| | `board_id` | `INTEGER` | `NOT NULL`, `FOREIGN KEY boards(id) ON DELETE CASCADE` | Pizarra a la que pertenece |
+| | `position` | `INTEGER` | `NOT NULL`, `CHECK >= 0`, `UNIQUE(board_id, position)` | Reconstruir el dibujo en orden |
+| | `tool` | `TEXT` | `NOT NULL`, `CHECK` entre 6 herramientas | Herramienta usada |
+| | `points` | `JSONB` | `NOT NULL`, `CHECK` arreglo no vacío | Coordenadas normalizadas `[{x,y},…]` |
+| | `color` | `TEXT` | `NOT NULL`, `CHECK` `#RRGGBB` | Color del trazo |
+| | `width` | `NUMERIC(5,2)` | `NOT NULL`, `CHECK` entre 0 y 100 | Grosor en píxeles |
+| | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Auditoría |
+| `tags` | `id` | `INTEGER IDENTITY` | `PRIMARY KEY` | Identificador de la etiqueta |
+| | `name` | `TEXT` | `NOT NULL`, `UNIQUE`, `CHECK` longitud 1–40 | Nombre visible |
+| | `color` | `TEXT` | `NOT NULL`, `CHECK` `#RRGGBB` | Color del chip |
+| | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Auditoría |
+| `board_tags` | `board_id` | `INTEGER` | `PRIMARY KEY`, `FOREIGN KEY boards(id) ON DELETE CASCADE` | Pizarra de la relación |
+| | `tag_id` | `INTEGER` | `PRIMARY KEY`, `FOREIGN KEY tags(id) ON DELETE CASCADE` | Etiqueta de la relación |
+| | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Cuándo se etiquetó |
 
-**Índices previstos:** `pizarras(usuario_id, actualizado_en DESC)` para el listado reciente y
-`trazos(pizarra_id, orden)` para cargar una pizarra sin ordenar en memoria.
+**Relación muchos a muchos:** la clave primaria compuesta `(board_id, tag_id)` impide repetir la
+misma pareja; `ON DELETE CASCADE` limpia la tabla puente cuando se borra una pizarra o una etiqueta.
 
-**Decisiones:** se usa `JSONB` para los puntos porque el número de vértices varía por trazo;
-la validación de forma se hará en el esquema Zod antes de insertar (regla 4 de `AGENTS.md`).
-La exportación PNG no guarda la imagen: se genera desde los trazos cuando el usuario la pide.
-La migración `002_lumina_board_model.sql` se creará en el Sprint 2; **no se editará** la `001_init.sql` de la plantilla.
+**Índices:** `boards(owner_id, updated_at DESC)` para el listado reciente por usuario,
+`boards(lower(title))` para buscar por título, `strokes(board_id, position)` para cargar una pizarra
+sin ordenar en memoria y `board_tags(tag_id, board_id)` para buscar las pizarras de una etiqueta.
+
+**Decisiones:** se usa `JSONB` para los puntos porque el número de vértices varía por trazo; la
+validación de forma se hace en el esquema Zod antes de insertar (regla 4 de `AGENTS.md`). La
+exportación PNG no guarda la imagen: se genera desde los trazos cuando el usuario la pide. La
+migración `002_lumina_model.sql` crea estas tablas y elimina `tasks` con una migración nueva;
+**no se edita** `001_init.sql` de la plantilla.
 
 ## 9. Reto técnico distintivo
 

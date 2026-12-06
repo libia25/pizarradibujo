@@ -12,6 +12,9 @@ const testDatabaseUrl = process.env.TEST_DATABASE_URL ?? '';
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // La prueba de la funcionalidad de ejemplo (tareas) se conserva como
+  // referencia de la plantilla, pero la pantalla principal ahora es Lumina.
+  testIgnore: ['tests/e2e/tasks.spec.ts'],
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {

@@ -21,7 +21,9 @@ export function loadConfig(): Config {
   return {
     port: Number(process.env.PORT ?? 3000),
     databaseUrl: required('DATABASE_URL'),
-    debug: process.env.DEBUG === 'true',
+    // El modo DEBUG es una compilación condicional en tiempo de ejecución:
+    // solo se activa fuera de producción (historia H2.2).
+    debug: process.env.DEBUG === 'true' && process.env.NODE_ENV !== 'production',
     isProduction: process.env.NODE_ENV === 'production',
   };
 }

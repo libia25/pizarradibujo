@@ -93,12 +93,19 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.02em; }
 .feature-index { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.7rem; background: rgba(91, 75, 255, 0.12); color: var(--violet); font-weight: 800; }
 
 /* Tarjetas de pizarras con miniatura */
-.board-card { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: inherit; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.board-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: inherit; transition: transform 0.15s ease, box-shadow 0.15s ease; }
 .board-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.board-card-link { display: block; color: inherit; text-decoration: none; }
 .board-thumb { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--line); background: #fff; }
 .board-meta { padding: 1rem; }
 .board-meta h3 { margin: 0 0 0.3rem; font-size: 1.05rem; overflow-wrap: anywhere; }
 .board-meta p { margin: 0; color: var(--muted); font-size: 0.875rem; }
+.board-card-actions { display: flex; gap: 0.5rem; padding: 0 1rem 1rem; }
+.board-card-actions .button { flex: 1 1 auto; }
+
+.button-small { min-height: 36px; padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+.button-danger { color: #B4233D; border-color: #B4233D; background: var(--surface); }
+.button-danger:hover { border-color: #B4233D; background: #FDECEF; }
 
 /* Listado de pizarras */
 .page { padding: 2rem 0 3rem; }
@@ -139,10 +146,17 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.02em; }
 .canvas-frame { padding: 0.65rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 #drawing-canvas { display: block; width: 100%; height: min(62vh, 620px); min-height: 320px; border-radius: 0.85rem; background: #fff; cursor: crosshair; touch-action: none; }
 .canvas-hint { margin: 0.65rem 0 0; font-size: 0.85rem; }
+.check-row { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.85rem; font-weight: 650; }
+.check-row input { width: 1rem; height: 1rem; accent-color: var(--violet); }
+.zoom-row { display: flex; align-items: center; gap: 0.4rem; }
+.zoom-row output { min-width: 3rem; color: var(--ink); font-size: 0.85rem; font-weight: 800; text-align: center; }
+.zoom-row .button { min-width: 2.5rem; padding: 0.35rem 0.5rem; }
 
 /* Pie */
 .site-footer { margin-top: auto; padding: 1.5rem 0; border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 0.85rem; }
 .site-footer p { margin: 0.2rem 0; }
+.site-footer .credit { margin-top: 0.6rem; color: var(--ink); font-weight: 800; }
+.site-footer .credit::before { content: "✦ "; color: var(--amber); }
 
 /* Tablet y móvil: el toolbar pasa debajo del lienzo y queda fijo al pie. */
 @media (max-width: 760px) {

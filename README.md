@@ -28,10 +28,42 @@ Informes: [original](docs/lighthouse/original.json) · [Lumina](docs/lighthouse/
 También hay vistas móviles a 375 px en `docs/img/08-lumina-inicio-375.png`,
 `09-lumina-listado-375.png` y `10-lumina-detalle-375.png`.
 
-Documentación línea por línea: [código actual](docs/codigo-comentado.md) ·
-[código del clon](docs/clon-codigo-comentado.md).
+Documentación línea por línea: [plantilla base](docs/codigo-comentado.md) ·
+[código del clon](docs/clon-codigo-comentado.md) ·
+[código del Sprint 2](docs/sprint-2-codigo-comentado.md).
 
 Issue de aprobación del PRD: [#47](https://github.com/libia25/pizarradibujo/issues/47).
+
+---
+
+## Sprint 2 · Base de datos y API
+
+Lumina ya no es solo el clon estático: ahora vive en `src/` con una API REST propia y PostgreSQL.
+
+- **5 tablas + relación muchos a muchos:** `users`, `boards`, `strokes`, `tags` y `board_tags`.
+- **Migración nueva:** `db/migrations/002_lumina_model.sql` con PK, FK, `NOT NULL`, `UNIQUE`,
+  `CHECK` e índices. No se editó `001_init.sql`.
+- **Semillas reproducibles:** `npm run seed` carga 10.000 pizarras, 20.000 trazos, 25 usuarios,
+  8 etiquetas y 30.000 relaciones.
+- **CRUD de pizarras:** `/api/boards` con SQL parametrizado (`$1`, `$2`…) y validación Zod.
+- **Screaming architecture:** `src/boards`, `src/strokes`, `src/users`, `src/tags`, `src/board_tags`.
+- **Pruebas:** unitarias de los modelos, 10 de integración contra PostgreSQL real y 2 E2E.
+
+Detalle, bitácora de IA y guion del video: [docs/sprint-2.md](docs/sprint-2.md). El código nuevo,
+explicado bloque por bloque: [docs/sprint-2-codigo-comentado.md](docs/sprint-2-codigo-comentado.md).
+
+> La carpeta `src/tasks/` y sus pruebas se conservan como **referencia de la plantilla** para la
+> revisión del profesor. El producto no las usa: la tabla `tasks` se retiró con la migración `002` y
+> `/api/tasks` no está montado.
+
+```bash
+docker compose up -d
+npm run migrate        # o npm run db:reset
+npm run seed
+npm run check
+npm run test:integration
+npm run build
+```
 
 ---
 
@@ -80,7 +112,7 @@ Si te falta alguno, sigue el tutorial `tutoriales/01-instalacion-entorno.md` del
    ```bash
    npm run dev
    ```
-   Abre **http://localhost:5173**. Deberías ver la lista de tareas de ejemplo.
+   Abre **http://localhost:5173**. Deberías ver Lumina con la lista de pizarras.
 9. **Comprueba que todo está sano:**
    ```bash
    npm run check
@@ -136,7 +168,11 @@ db/
 docs/                       PRD, ingeniería inversa, arquitectura, seguridad, reto, decisiones (adr/)
 scripts/                    backlog del curso y el script que lo carga en GitHub
 src/                        SCREAMING ARCHITECTURE: una carpeta por funcionalidad del negocio
-  tasks/                    funcionalidad de ejemplo: modelo, SQL, rutas, cliente y pantalla
+  boards/                   pizarras: modelo, SQL, rutas, cliente y pantalla (CRUD /api/boards)
+  strokes/                  trazos del lienzo: SQL, rutas, cliente y editor canvas
+  users/                    dueños de las pizarras
+  tags/                     etiquetas
+  board_tags/               relación muchos a muchos pizarra-etiqueta
   shared/                   lo técnico y reutilizable (config, db, logger, http-client, log)
     structures/             TUS estructuras de datos (E3). Trae una pila resuelta de ejemplo
     algorithms/             TUS algoritmos (E4). Trae burbuja resuelto de ejemplo
@@ -162,11 +198,11 @@ las comprueba en cada `npm test` y en la CI.
 
 | Ya viene hecho (es el ejemplo) | Te toca a ti |
 | --- | --- |
-| Funcionalidad de ejemplo `src/tasks` con CRUD, validación y pruebas | Crear las carpetas de las funcionalidades de tu producto (H2.1, H10.1, H10.2, H5.1) |
+| Funcionalidades de Lumina (`boards`, `strokes`, `users`, `tags`, `board_tags`) con CRUD, validación y pruebas | Completar las estructuras y algoritmos de las épicas E3 y E4 |
 | Pila (`Stack`) y burbuja (`bubbleSort`) resueltos | Lista enlazada, cola, tabla hash, mergesort, quicksort, búsqueda binaria (E3, E4) |
 | Cierre ordenado con SIGINT y SIGTERM | Guardar lo pendiente y cerrar tu log antes de salir (H6.1) |
 | Esqueleto del log de operaciones | Implementarlo con descriptores de archivo (H5.2) |
-| Migraciones, semillas, Docker, CI | Tus migraciones, tus semillas, mantener la CI en verde |
+| Migraciones, semillas, Docker, CI | Tus próximas migraciones y mantener la CI en verde |
 
 Las funciones pendientes lanzan el error `Pendiente: H?.?` y sus pruebas están marcadas con `it.todo`.
 Al implementarlas, cambia `it.todo` por pruebas reales.

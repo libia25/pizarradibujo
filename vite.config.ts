@@ -10,6 +10,9 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // `host: true` escucha en toda la red local, no solo en localhost.
+    // Sin esto, el teléfono no puede abrir http://IP-DEL-PC:5173.
+    host: true,
     proxy: {
       '/api': 'http://localhost:3000',
     },
