@@ -1,14 +1,18 @@
-// Punto de entrada del servidor.
-// Node.js ejecuta este archivo TypeScript directamente (borra los tipos al cargar),
-// por eso no hace falta compilar el backend.
+import path from 'node:path';
 import { loadConfig } from '../shared/config.ts';
 import { createPool } from '../shared/db.ts';
 import { createApp } from './create-app.ts';
 import { logger } from '../shared/logger.ts';
+import { openOperationLog } from '../shared/operation-log.ts';
 
 const config = loadConfig();
 const pool = createPool(config.databaseUrl);
-const app = createApp({ pool });
+
+// H5.2: abrimos el log una vez al arrancar. El descriptor (fd) queda abierto hasta el apagado.
+const operationLog = await openOperationLog(path.resolve('data/operaciones.log'));
+logger.info(`Log de operaciones abierto (fd=${operationLog.fd})`);
+
+const app = createApp({ pool, operationLog });
 
 const server = app.listen(config.port, () => {
   logger.info(`API escuchando en http://localhost:${config.port}`);
@@ -25,12 +29,11 @@ function shutdown(signal: NodeJS.Signals): void {
   closing = true;
   logger.info(`Recibida ${signal}: cerrando de forma ordenada…`);
 
-  // TODO H6.1: guarda aquí lo pendiente y cierra tus descriptores de archivo
-  // (por ejemplo, el log de operaciones de H5.2) antes de terminar.
-
   server.close(async (error) => {
+    // H5.2: cerramos el descriptor de archivo antes de salir.
+    await operationLog.close().catch((err: unknown) => logger.error('No se pudo cerrar el log', err));
     await pool.end();
-    logger.info('Cierre limpio: conexiones y servidor cerrados.');
+    logger.info('Cierre limpio: conexiones, log y servidor cerrados.');
     process.exit(error ? 1 : 0);
   });
 

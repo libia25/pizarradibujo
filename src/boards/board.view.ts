@@ -26,6 +26,7 @@ function formatDate(iso: string): string {
   return new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
 
+
 export function startBoardView(): void {
   const ownerFilter = byId<HTMLSelectElement>('owner-filter');
   const searchInput = byId<HTMLInputElement>('board-search');
@@ -70,6 +71,12 @@ export function startBoardView(): void {
     background: '#FFFFFF',
     onError: (message) => setSaveStatus(message, true),
     onCountChange: () => updateEditorMeta(),
+    onHistoryChange: (canUndo, canRedo) => {
+      const undo = document.querySelector<HTMLButtonElement>('[data-action="undo"]');
+      const redo = document.querySelector<HTMLButtonElement>('[data-action="redo"]');
+      if (undo) undo.disabled = !canUndo;
+      if (redo) redo.disabled = !canRedo;
+    },
   });
 
   function setSaveStatus(message: string, isError = false): void {
@@ -358,6 +365,33 @@ export function startBoardView(): void {
   });
   boardBackground.addEventListener('change', () => editor.setBackground(boardBackground.value));
 
+  // H5.3: exportar pizarras a CSV (descarga desde la API).
+  byId<HTMLButtonElement>('export-csv').addEventListener('click', () => {
+    window.location.href = '/api/boards/export.csv';
+  });
+
+  // H5.3: importar CSV desde un archivo local y enviarlo a la API.
+  const importInput = byId<HTMLInputElement>('import-csv-file');
+  byId<HTMLButtonElement>('import-csv').addEventListener('click', () => {
+    void (async () => {
+      const file = importInput.files?.[0];
+      if (!file) {
+        status.textContent = 'Selecciona un archivo .csv para importar.';
+        return;
+      }
+      try {
+        status.textContent = 'Importando CSV…';
+        const text = await file.text();
+        const result = await boardApi.importCsv(text);
+        status.textContent = `Importación lista: ${result.imported} de ${result.total} filas.${result.errors.length > 0 ? ` Errores: ${result.errors.slice(0, 2).join(' | ')}` : ''}`;
+        importInput.value = '';
+        await loadBoards();
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'No se pudo importar el CSV';
+      }
+    })();
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((button) => {
     button.addEventListener('click', () => {
       const action = button.dataset.action;
@@ -367,6 +401,24 @@ export function startBoardView(): void {
       if (action === 'export') editor.exportPng(boardTitle.value || 'lumina-pizarra');
       if (action === 'save') void saveBoard();
     });
+  });
+
+  // H3.2: atajos de teclado para deshacer/rehacer (Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z).
+  window.addEventListener('keydown', (event) => {
+    if (editorSection.hidden) return;
+    const target = event.target as HTMLElement | null;
+    const tag = target?.tagName?.toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) return;
+    const ctrl = event.ctrlKey || event.metaKey;
+    if (!ctrl) return;
+    const key = event.key.toLowerCase();
+    if (key === 'z' && !event.shiftKey) {
+      event.preventDefault();
+      void editor.undo();
+    } else if (key === 'y' || (key === 'z' && event.shiftKey)) {
+      event.preventDefault();
+      void editor.redo();
+    }
   });
 
   fillBackgroundSelect(newBackground);
@@ -385,3 +437,6 @@ export function startBoardView(): void {
     }
   })();
 }
+
+
+

@@ -9,6 +9,7 @@ type BoardRow = {
   id: number;
   owner_id: number;
   owner_name: string;
+  owner_email: string;
   title: string;
   background: string;
   created_at: Date;
@@ -23,6 +24,7 @@ const SELECT_BOARD = `
   SELECT b.id,
          b.owner_id,
          u.name AS owner_name,
+         u.email AS owner_email,
          b.title,
          b.background,
          b.created_at,
@@ -43,6 +45,7 @@ function toBoard(row: BoardRow): Board {
     id: row.id,
     ownerId: row.owner_id,
     ownerName: row.owner_name,
+    ownerEmail: row.owner_email,
     title: row.title,
     background: row.background,
     createdAt: row.created_at.toISOString(),
@@ -154,3 +157,5 @@ export function createBoardRepository(pool: Pool) {
 }
 
 export type BoardRepository = ReturnType<typeof createBoardRepository>;
+
+

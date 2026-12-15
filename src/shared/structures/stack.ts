@@ -4,7 +4,8 @@
 // en memoria (asignación dinámica) y cada `pop` lo suelta para que el recolector de
 // basura lo libere. Es el equivalente en JavaScript de malloc/free en C (Unidad 5).
 //
-// Úsala como modelo para tus estructuras de la épica E3. Esas las escribes TÚ, a mano.
+// Se usa como modelo para las estructuras de la épica E3 y también en el editor
+// para el historial de rehacer (H3.2).
 
 type StackNode<T> = {
   value: T;
@@ -47,5 +48,16 @@ export class Stack<T> {
   clear(): void {
     this.#top = null;
     this.#size = 0;
+  }
+
+  /** Devuelve los valores del tope a la base (sin modificar la pila). */
+  toArray(): T[] {
+    const values: T[] = [];
+    let current = this.#top;
+    while (current !== null) {
+      values.push(current.value);
+      current = current.next;
+    }
+    return values;
   }
 }

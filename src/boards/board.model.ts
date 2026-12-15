@@ -38,6 +38,7 @@ export type Board = {
   id: number;
   ownerId: number;
   ownerName: string;
+  ownerEmail: string;
   title: string;
   background: string;
   createdAt: string;
@@ -45,3 +46,4 @@ export type Board = {
   strokeCount: number;
   tags: TagSummary[];
 };
+

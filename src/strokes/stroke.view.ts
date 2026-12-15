@@ -2,6 +2,8 @@
 // Dibuja con canvas 2D y guarda cada trazo en la API (PostgreSQL) al terminar.
 import { strokeApi } from './stroke.api.ts';
 import type { Point, Stroke, StrokeInput } from './stroke.model.ts';
+import { DoublyLinkedList } from '../shared/structures/linked-list.ts';
+import { Stack } from '../shared/structures/stack.ts';
 
 export type StrokeEditorOptions = {
   canvas: HTMLCanvasElement;
@@ -9,6 +11,7 @@ export type StrokeEditorOptions = {
   background: string;
   onError?: (message: string) => void;
   onCountChange?: (count: number) => void;
+  onHistoryChange?: (canUndo: boolean, canRedo: boolean) => void;
 };
 
 export type StrokeEditor = {
@@ -23,6 +26,8 @@ export type StrokeEditor = {
   clear: () => Promise<void>;
   exportPng: (title: string) => void;
   strokeCount: () => number;
+  canUndo: () => boolean;
+  canRedo: () => boolean;
 };
 
 type DraftStroke = {
@@ -120,14 +125,16 @@ function downloadPng(title: string, background: string, strokes: Stroke[]): void
 }
 
 export function createStrokeEditor(options: StrokeEditorOptions): StrokeEditor {
-  const { canvas, onError, onCountChange } = options;
+  const { canvas, onError, onCountChange, onHistoryChange } = options;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Tu navegador no admite canvas 2D');
   const ctx: CanvasRenderingContext2D = context;
 
   let boardId = options.boardId;
-  let strokes: Stroke[] = [];
-  let redoStack: StrokeInput[] = [];
+  // H3.1: secuencia de trazos en una lista doblemente enlazada (historial/secuencia).
+  const strokes = new DoublyLinkedList<Stroke>();
+  // H3.2: pila para rehacer (Ctrl+Y). Deshacer sale del final de la lista y se apila aquí.
+  const redoStack = new Stack<StrokeInput>();
   let current: DraftStroke | null = null;
   let tool: Stroke['tool'] = 'pencil';
   let color = '#101426';
@@ -140,7 +147,8 @@ export function createStrokeEditor(options: StrokeEditorOptions): StrokeEditor {
   }
 
   function notifyCount(): void {
-    onCountChange?.(strokes.length);
+    onCountChange?.(strokes.size);
+    onHistoryChange?.(strokes.size > 0, !redoStack.isEmpty());
   }
 
   function paint(): void {
@@ -158,7 +166,7 @@ export function createStrokeEditor(options: StrokeEditorOptions): StrokeEditor {
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, cssWidth, cssHeight);
 
-    strokes.forEach((stroke) => drawStroke(ctx, stroke, cssWidth, cssHeight, background));
+    strokes.toArray().forEach((stroke) => drawStroke(ctx, stroke, cssWidth, cssHeight, background));
     if (current) drawStroke(ctx, current, cssWidth, cssHeight, background);
   }
 
@@ -180,8 +188,8 @@ export function createStrokeEditor(options: StrokeEditorOptions): StrokeEditor {
     };
     try {
       const saved = await strokeApi.create(input);
-      strokes.push(saved);
-      redoStack = [];
+      strokes.append(saved); // nuevo trazo al final de la secuencia
+      redoStack.clear(); // una acción nueva invalida el rehacer
       notifyCount();
       paint();
     } catch (error) {
@@ -243,15 +251,19 @@ export function createStrokeEditor(options: StrokeEditorOptions): StrokeEditor {
     async open(nextBoardId: number, nextBackground: string) {
       boardId = nextBoardId;
       background = nextBackground;
-      strokes = await strokeApi.listByBoard(boardId);
-      redoStack = [];
+      strokes.clear();
+      const loaded = await strokeApi.listByBoard(boardId);
+      for (const stroke of loaded) strokes.append(stroke);
+      redoStack.clear();
       notifyCount();
       paint();
     },
 
     async load() {
-      strokes = await strokeApi.listByBoard(boardId);
-      redoStack = [];
+      strokes.clear();
+      const loaded = await strokeApi.listByBoard(boardId);
+      for (const stroke of loaded) strokes.append(stroke);
+      redoStack.clear();
       notifyCount();
       paint();
     },
@@ -274,11 +286,11 @@ export function createStrokeEditor(options: StrokeEditorOptions): StrokeEditor {
     },
 
     async undo() {
-      const last = strokes[strokes.length - 1];
+      // H3.2: deshacer = quitar el último trazo de la secuencia y guardarlo en la pila.
+      const last = strokes.removeLast();
       if (!last) return;
       try {
         await strokeApi.remove(last.id);
-        strokes.pop();
         redoStack.push({
           boardId,
           tool: last.tool,
@@ -289,17 +301,20 @@ export function createStrokeEditor(options: StrokeEditorOptions): StrokeEditor {
         notifyCount();
         paint();
       } catch (error) {
+        // Si falla la API, devolvemos el trazo a la secuencia para no perderlo.
+        strokes.append(last);
         reportError(error);
       }
     },
 
     async redo() {
-      const input = redoStack[redoStack.length - 1];
+      // H3.2: rehacer = sacar de la pila (LIFO) y volver a crear el trazo.
+      const input = redoStack.peek();
       if (!input) return;
       try {
         const saved = await strokeApi.create(input);
         redoStack.pop();
-        strokes.push(saved);
+        strokes.append(saved);
         notifyCount();
         paint();
       } catch (error) {
@@ -310,8 +325,8 @@ export function createStrokeEditor(options: StrokeEditorOptions): StrokeEditor {
     async clear() {
       try {
         await strokeApi.clearBoard(boardId);
-        strokes = [];
-        redoStack = [];
+        strokes.clear();
+        redoStack.clear();
         notifyCount();
         paint();
       } catch (error) {
@@ -320,11 +335,19 @@ export function createStrokeEditor(options: StrokeEditorOptions): StrokeEditor {
     },
 
     exportPng(title: string) {
-      downloadPng(title, background, strokes);
+      downloadPng(title, background, strokes.toArray());
     },
 
     strokeCount() {
-      return strokes.length;
+      return strokes.size;
+    },
+
+    canUndo() {
+      return strokes.size > 0;
+    },
+
+    canRedo() {
+      return !redoStack.isEmpty();
     },
   };
 }
