@@ -7,11 +7,12 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { StrokeInput } from './stroke.model.ts';
 import type { StrokeRepository } from './stroke.repository.ts';
+import type { OperationLog } from '../shared/operation-log.ts';
 
 const IdParam = z.coerce.number().int().positive();
 const BoardQuery = z.object({ boardId: z.coerce.number().int().positive() });
 
-export function createStrokeRouter(strokes: StrokeRepository): Router {
+export function createStrokeRouter(strokes: StrokeRepository, operationLog?: OperationLog): Router {
   const router = Router();
 
   router.get('/', async (req, res) => {
@@ -21,21 +22,26 @@ export function createStrokeRouter(strokes: StrokeRepository): Router {
 
   router.post('/', async (req, res) => {
     const input = StrokeInput.parse(req.body);
-    res.status(201).json(await strokes.create(input));
+    const created = await strokes.create(input);
+    await operationLog?.write({ action: 'create', entity: 'stroke', id: created.id, detail: `board=${created.boardId}` });
+    res.status(201).json(created);
   });
 
   router.delete('/by-board/:boardId', async (req, res) => {
     const boardId = IdParam.parse(req.params.boardId);
     await strokes.removeByBoard(boardId);
+    await operationLog?.write({ action: 'clear', entity: 'strokes', detail: `board=${boardId}` });
     res.status(204).end();
   });
 
   router.delete('/:id', async (req, res) => {
-    const removed = await strokes.remove(IdParam.parse(req.params.id));
+    const id = IdParam.parse(req.params.id);
+    const removed = await strokes.remove(id);
     if (!removed) {
       res.status(404).json({ error: 'Trazo no encontrado' });
       return;
     }
+    await operationLog?.write({ action: 'delete', entity: 'stroke', id });
     res.status(204).end();
   });
 

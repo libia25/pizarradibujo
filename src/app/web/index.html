@@ -83,6 +83,10 @@
             <select id="owner-filter">
               <option value="">Todos los usuarios</option>
             </select>
+            <button class="button" id="export-csv" type="button">Exportar CSV</button>
+            <label class="button file-button" for="import-csv-file">Elegir CSV</label>
+            <input id="import-csv-file" type="file" accept=".csv,text/csv" class="sr-only" />
+            <button class="button" id="import-csv" type="button">Importar CSV</button>
           </div>
         </div>
 
@@ -200,8 +204,8 @@
             <div class="tool-group">
               <h3 class="tool-title">Acciones</h3>
               <div class="actions-grid">
-                <button class="button" type="button" data-action="undo">Deshacer</button>
-                <button class="button" type="button" data-action="redo">Rehacer</button>
+                <button class="button" type="button" data-action="undo" disabled>Deshacer</button>
+                <button class="button" type="button" data-action="redo" disabled>Rehacer</button>
                 <button class="button" type="button" data-action="clear">Limpiar</button>
                 <button class="button" type="button" data-action="export">Exportar PNG</button>
               </div>
@@ -249,3 +253,5 @@
     <script type="module" src="./main.ts"></script>
   </body>
 </html>
+
+

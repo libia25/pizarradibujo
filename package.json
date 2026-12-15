@@ -1,6 +1,6 @@
 {
   "name": "pizarradibujo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Proyecto de Lenguaje de Programación · cambia este texto por la descripción de tu producto",
   "private": true,
   "type": "module",
@@ -48,3 +48,4 @@
     "vitest": "^5.0.5"
   }
 }
+
